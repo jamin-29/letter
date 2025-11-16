@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Open When... Letters 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#fff6fb;
+    --pink:#ff84b7;
+    --rose:#ff5fa2;
+    --paper:#fff8f2;
+    --text:#2c1621;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: 'Karla', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg,var(--bg1),#fff);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  header{
+    width:100%;
+    max-width:1000px;
+    padding:28px 20px 10px;
+    text-align:center;
+  }
+  header h1{
+    margin:0;
+    font-family: 'Playfair Display', serif;
+    font-size:2rem;
+    color:var(--rose);
+    letter-spacing:0.4px;
+  }
+  header p{
+    margin:8px 0 0;
+    color:#6b4954;
+  }
+
+  .grid{
+    width:100%;
+    max-width:1000px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:22px;
+    padding:28px 20px 60px;
+  }
+
+  /* envelope card */
+  .card {
+    perspective:1000px;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .envelope {
+    width:100%;
+    max-width:260px;
+    height:170px;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform 700ms cubic-bezier(.2,.9,.3,1);
+    cursor:pointer;
+    outline:none;
+  }
+  .envelope:focus { box-shadow:0 6px 18px rgba(255,95,162,0.18); border-radius:12px; }
+
+  /* back (paper) */
+  .back{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,var(--paper),#fff);
+    border-radius:12px;
+    box-shadow:0 8px 30px rgba(79,30,40,0.08);
+    transform:rotateX(0deg) translateZ(-1px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    text-align:center;
+  }
+  .back h3{ margin:0; color:var(--rose); font-size:20px; font-weight:700; }
+  .back small{ display:block; margin-top:6px; color:#7a4f61; }
+
+  /* flap (front triangle) */
+  .flap {
+    position:absolute;
+    inset:0;
+    border-radius:12px;
+    background:linear-gradient(180deg,var(--pink),var(--rose));
+    clip-path: polygon(50% 6%, 100% 38%, 100% 100%, 0% 100%, 0% 38%);
+    transform-origin:top center;
+    transform: rotateX(0deg);
+    transition: transform 700ms cubic-bezier(.2,.9,.3,1);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding-top:18px;
+    color:white;
+    font-weight:700;
+    font-size:16px;
+  }
+
+  /* sticker */
+  .sticker {
+    position:absolute;
+    right:14px;
+    bottom:14px;
+    background:rgba(255,255,255,0.95);
+    color:var(--rose);
+    padding:6px 10px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:13px;
+    box-shadow:0 6px 18px rgba(255,95,162,0.12);
+  }
+
+  /* open state */
+  .open .flap { transform: rotateX(-180deg); }
+  .open .envelope { transform: translateY(-12px); }
+  .open .back { transform: translateY(-22px) }
+
+  /* modal for letter content */
+  .modal {
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(180deg, rgba(12,8,10,0.25), rgba(12,8,10,0.4));
+    padding:20px;
+    z-index:999;
+    visibility:hidden;
+    opacity:0;
+    transition:opacity 300ms ease, visibility 300ms;
+  }
+  .modal.show { visibility:visible; opacity:1; }
+
+  .note {
+    width:100%;
+    max-width:740px;
+    background:var(--paper);
+    border-radius:12px;
+    padding:28px;
+    box-shadow: 0 18px 50px rgba(10,10,10,0.2);
+    text-align:left;
+    color:#3e222b;
+  }
+  .note header{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .note header h2{ margin:0; font-family:'Playfair Display', serif; color:var(--rose) }
+  .note p{ margin-top:18px; line-height:1.55; font-size:16px; }
+
+  .close-btn{
+    background:transparent;
+    border:none;
+    color:var(--rose);
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+  }
+
+  .actions{ display:flex; gap:12px; margin-top:20px; justify-content:flex-end; }
+  .action-btn{
+    background:var(--rose); color:white; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;
+  }
+  .action-btn.ghost{ background:transparent; color:var(--rose); border:2px solid rgba(255,95,162,0.12) }
+
+  /* small screens */
+  @media (max-width:520px){
+    .envelope{ max-width:220px; height:150px }
+    .card{ height:190px }
+  }
+
+  footer{
+    width:100%;
+    max-width:1000px;
+    padding:16px 20px 40px;
+    color:#6b4954;
+    text-align:center;
+    font-size:14px;
+  }
+
+  /* tiny animation hint */
+  .hint{ font-size:13px; color:#7f5461; margin-top:8px }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Open When... 💌</h1>
+  <p>Little letters for the moments you need them most. Click any envelope to open your message.</p>
+</header>
+
+<main class="grid" id="grid">
+  <!-- Cards generated by JS -->
+</main>
+
+<!-- Modal: letter content -->
+<div id="modal" class="modal" role="dialog" aria-hidden="true">
+  <div class="note" role="document">
+    <header>
+      <div>
+        <h2 id="note-title">Open When...</h2>
+        <small id="note-sub">A little love note</small>
+      </div>
+      <div>
+        <button class="close-btn" id="closeModal">Close ✕</button>
+      </div>
+    </header>
+    <div id="note-body">
+      <p></p>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn ghost" id="downloadBtn">Download as PNG</button>
+      <button class="action-btn" id="closeBtn2">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Tip: Press <strong>Enter</strong> or <strong>Space</strong> when a card is focused to open it. • Customize messages easily in the script.
+</footer>
+
+<script>
+/*
+  Edit the letters array to customize each envelope.
+  Fields:
+    id: unique id
+    title: envelope label
+    subtitle: small subtitle shown in modal
+    message: HTML string for the note body
+*/
+const letters = [
+  {
+    id: 'open-sad',
+    title: 'Open When You\'re Sad',
+    subtitle: 'Hug in words',
+    message: `<p>Hey love, I know sometimes the world feels heavy. If you're sad right now, remember that it's okay to feel — I'm here with you, even when I can't be in your arms. Close your eyes, breathe in, and imagine I'm holding you tight. <strong>I love you more than words.</strong></p>
+              <p style="margin-top:12px">— Always yours 💖</p>`
+  },
+  {
+    id: 'open-stressed',
+    title: 'Open When You\'re Stressed',
+    subtitle: 'A little calm',
+    message: `<p>Breathe. You're allowed to take a break. You've handled so much already and you're still standing. Try a 5-minute walk or sip something warm. I'm cheering for you — and when you're done, let's do something cozy together.</p>
+              <p style="margin-top:12px">— Your biggest fan 🌷</p>`
+  },
+  {
+    id: 'open-miss',
+    title: 'Open When You Miss Me',
+    subtitle: 'Kilig incoming',
+    message: `<p>Missing me? I miss you more. Remember that time we laughed until we cried? Replay it in your mind right now. Picture my face, my silly grin, and know that I'm counting the seconds until I see you again.</p>
+              <p style="margin-top:12px">— Sending kisses 😘</p>`
+  },
+  {
+    id: 'open-bored',
+    title: 'Open When You\'re Bored',
+    subtitle: 'Quick fun ideas',
+    message: `<p>Feeling bored? Try one of these: 1) Send me a random photo and I'll rate it 10/10. 2) Dance to our song for 30 seconds. 3) Make a tiny dessert—ice cream + chocolate = magic. Or text me and we'll create a silly story together.</p>
+              <p style="margin-top:12px">— Let's make it fun 🎉</p>`
+  },
+  {
+    id: 'open-sleep',
+    title: 'Open When You Can\'t Sleep',
+    subtitle: 'Soft lullaby',
+    message: `<p>Lay your head down, close your eyes, and imagine a quiet beach. The waves are soft, and I'm there, humming our favorite tune. You're safe, loved, and allowed to rest. I'll be dreaming of you.</p>
+              <p style="margin-top:12px">— Sweet dreams 🌙</p>`
+  },
+  {
+    id: 'open-celebrate',
+    title: 'Open When You Want to Celebrate',
+    subtitle: 'Confetti time!',
+    message: `<p>Woohoo! Time to celebrate — big or small. I'm so proud of you. Whatever it is, it's another reason to hug you tight and say, "You did it!" Let's plan a mini party (or a nap, if that's the celebration you prefer).</p>
+              <p style="margin-top:12px">— Celebration partner 🥂</p>`
+  }
+];
+
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const noteTitle = document.getElementById('note-title');
+const noteSub = document.getElementById('note-sub');
+const noteBody = document.getElementById('note-body');
+const closeModalBtn = document.getElementById('closeModal');
+const downloadBtn = document.getElementById('downloadBtn');
+const closeBtn2 = document.getElementById('closeBtn2');
+
+// Create envelope cards
+letters.forEach(letter => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="envelope" tabindex="0" role="button" aria-pressed="false" data-id="${letter.id}">
+      <div class="back">
+        <div>
+          <h3>${letter.title}</h3>
+          <small>${letter.subtitle}</small>
+        </div>
+      </div>
+      <div class="flap">Open</div>
+      <div class="sticker">Open When</div>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+// Open letter handler
+function openLetter(id, element){
+  const letter = letters.find(l => l.id === id);
+  if(!letter) return;
+  // animate envelope flip
+  element.classList.add('open');
+  // populate modal
+  noteTitle.textContent = letter.title;
+  noteSub.textContent = letter.subtitle;
+  noteBody.innerHTML = letter.message;
+  // show modal
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden', 'false');
+  // focus close button for accessibility
+  setTimeout(()=> closeModalBtn.focus(), 300);
+}
+
+// Close modal
+function closeModal(){
+  // remove open state from any envelope
+  document.querySelectorAll('.envelope.open').forEach(el => el.classList.remove('open'));
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden','true');
+}
+
+// event delegation for envelope clicks and keyboard
+grid.addEventListener('click', (e) => {
+  const env = e.target.closest('.envelope');
+  if(!env) return;
+  const id = env.dataset.id;
+  openLetter(id, env);
+});
+
+grid.addEventListener('keydown', (e) => {
+  const env = e.target.closest('.envelope');
+  if(!env) return;
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    openLetter(env.dataset.id, env);
+  }
+});
+
+// close modal buttons
+closeModalBtn.addEventListener('click', closeModal);
+closeBtn2.addEventListener('click', closeModal);
+
+// close when clicking outside the note
+modal.addEventListener('click', (e) => {
+  if(e.target === modal) closeModal();
+});
+
+// ESC to close
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && modal.classList.contains('show')) closeModal();
+});
+
+/* DOWNLOAD NOTE as PNG
+   This uses html2canvas-like approach using the browser's SVG foreignObject (works in modern browsers).
+   If browser blocks cross-origin images, the download may fail for images loaded from external domains.
+*/
+downloadBtn.addEventListener('click', async () => {
+  // create a clone of the note content to render
+  const note = document.querySelector('.note');
+  const clone = note.cloneNode(true);
+  clone.style.boxShadow = 'none';
+  // create SVG with foreignObject
+  const serializer = new XMLSerializer();
+  const svg = `
+  <svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'>
+    <foreignObject width='100%' height='100%'>
+      ${serializer.serializeToString(clone)}
+    </foreignObject>
+  </svg>`;
+  const svgBlob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = noteTitle.textContent.replace(/\s+/g,'_') + '.png';
+  document.body.appendChild(link);
+  // Convert SVG to PNG using canvas
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    // fill background
+    ctx.fillStyle = '#fff8f2';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const png = canvas.toDataURL('image/png');
+    link.href = png;
+    link.click();
+    URL.revokeObjectURL(url);
+    link.remove();
+  };
+  img.onerror = () => {
+    alert('Sorry — downloading as image failed in this browser. You can copy the message instead.');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+
+</script>
+</body>
+</html>
